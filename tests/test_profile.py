@@ -1,11 +1,16 @@
-from app.models import PersonalInfo, Education
+from app.models import UserProfile, PersonalInfo, Skills
 
-education = Education(
-    institution="Delhi Technological University",
-    degree="B.Tech",
-    field_of_study="Software Engineering",
-    graduation_year=2028,
-    grade="8.514 CGPA"
+profile = UserProfile(
+    personal_info=PersonalInfo(
+        name="Rahul Sharma",
+        email="rahul@example.com"
+    ),
+    skills=Skills(
+        categories={
+            "Languages": ["Python", "C++"],
+            "AI/ML": ["PyTorch", "Transformers"]
+        }
+    )
 )
 
-print(education.model_dump())
+print(profile.model_dump())
