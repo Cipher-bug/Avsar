@@ -6,8 +6,6 @@ class PersonalInfo(BaseModel):
     name: str
     email: Optional[EmailStr] = None
     phone: Optional[str] = None
-class OnlineProfiles(BaseModel):
-    profiles: dict[str, str] = Field(default_factory=dict)
 class Education(BaseModel):
     institution: str
     degree: str
@@ -22,9 +20,16 @@ class Project(BaseModel):
     github: Optional[str] = None
     live: Optional[str] = None
 
+class SkillCategory(BaseModel):
+    category: str
+    skills: list[str] = Field(default_factory=list)
+class OnlineProfile(BaseModel):
+    platform: str
+    url: str
 class Skills(BaseModel):
-    categories: dict[str, list[str]]
-
+    categories: list[SkillCategory] = Field(default_factory=list)
+class OnlineProfiles(BaseModel):
+    profiles: list[OnlineProfile] = Field(default_factory=list)
 class Experience(BaseModel):
     role: str
     organisation: str
