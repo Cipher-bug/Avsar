@@ -55,6 +55,7 @@ class ExtracurricularActivity(BaseModel):
 
 class UserProfile(BaseModel):
     personal_info: PersonalInfo
+    summary: Optional[str] = None
     online_profiles: OnlineProfiles = Field(default_factory=OnlineProfiles)
     education: list[Education] = Field(default_factory=list)
     coursework: list[str] = Field(default_factory=list)

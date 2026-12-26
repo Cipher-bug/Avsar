@@ -15,6 +15,7 @@ from app.models import (
 )
 from app.profile_store import(
     compare_profiles,
+    compare_summary,
     compare_education,
     compare_experience,
     compare_skills,
@@ -43,6 +44,7 @@ profile = UserProfile(
             grade="8.5 CGPA"
         )
     ],
+    summary="Software engineering student interested in backend development.",
     experience=[
     Experience(
         role="Software Intern",
@@ -145,6 +147,7 @@ newprofile = UserProfile(
             grade="90%"
         )
     ],
+    summary="Software engineering student focused on backend and AI engineering.",
     experience=[
         Experience(
             role="Software Intern",
@@ -268,7 +271,9 @@ newprofile = UserProfile(
 # print("OP", OP_result)
 # Course_result = compare_coursework(profile, newprofile)
 # print("CR", Course_result)
-comparison = compare_profiles(profile, newprofile)
+# comparison = compare_profiles(profile, newprofile)
+# print(comparison)
+comparison = compare_summary(profile, newprofile)
 print(comparison)
 
 

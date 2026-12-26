@@ -51,6 +51,17 @@ def compare_personal_info(existing_profile, new_profile):
         }
     }
 
+def compare_summary(existing_profile, new_profile):
+
+    old_summary = existing_profile.summary
+    new_summary = new_profile.summary
+
+    return {
+        "old": old_summary,
+        "new": new_summary,
+        "changed": old_summary != new_summary
+    }
+
 def compare_education(existing_profile, new_profile):
 
     existing_education = {
@@ -485,6 +496,8 @@ def compare_profiles(existing_profile, new_profile):
 
     personal_info_result = compare_personal_info(existing_profile, new_profile)
 
+    summary_result = compare_summary(existing_profile, new_profile),
+
     education_result = compare_education(existing_profile, new_profile)
 
     experience_result = compare_experience(existing_profile,new_profile)
@@ -505,6 +518,7 @@ def compare_profiles(existing_profile, new_profile):
 
     return {
         "personal_info": personal_info_result, 
+        "summary": summary_result,
         "education": education_result,
         "experience": experience_result,
         "projects": projects_result,
