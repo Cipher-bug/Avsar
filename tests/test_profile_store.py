@@ -13,7 +13,7 @@ from app.models import (
     OnlineProfiles,
     OnlineProfile
 )
-from app.profile_store import(
+from app.compare import(
     compare_profiles,
     compare_summary,
     compare_education,
@@ -26,8 +26,10 @@ from app.profile_store import(
     compare_extracurricular,
     compare_personal_info,
     compare_online_profiles,
-    compare_coursework
+    compare_coursework,
+    compare_lists
 )
+from app.compare import diff_by_key, normalize_text
 
 profile = UserProfile(
     personal_info=PersonalInfo(
@@ -255,27 +257,33 @@ newprofile = UserProfile(
     ]
 )
 
-# education_result = compare_education(profile, newprofile)
-# print("Education:", education_result)
-# experience_result =compare_experience(profile, newprofile)
-# print("Experience:", experience_result)
-# achievement_result = compare_achievements(profile, newprofile)
-# print("Achievements:", achievement_result)
-# por_result = compare_por(profile, newprofile)
-# # print("POR", por_result)
-# ex_result = compare_extracurricular(profile, newprofile)
-# print("EX", ex_result)
-# PI_result = compare_personal_info(profile, newprofile)
-# print("PI", PI_result)
-# OP_result = compare_online_profiles(profile, newprofile)
-# print("OP", OP_result)
-# Course_result = compare_coursework(profile, newprofile)
-# print("CR", Course_result)
 # comparison = compare_profiles(profile, newprofile)
-# print(comparison)
-comparison = compare_summary(profile, newprofile)
-print(comparison)
+# json_output = json.dumps(comparison, indent=4)
+# print("JSON serialization successful!")
+# print(comparison).
+profile.personal_info.name = "Agrim Kansal"
+newprofile.personal_info.name = " agrim kansal "
 
+profile.personal_info.email = "AGRIM@GMAIL.COM"
+newprofile.personal_info.email = "agrim@gmail.com"
+
+result = compare_personal_info(profile, newprofile)
+
+assert result["name"]["changed"] is False
+assert result["email"]["changed"] is False
+
+print("compare_personal_info tests passed!")
+
+# result = compare_lists(
+#     ["Built APIs", "Used Python"],
+#     ["built apis", "Used FastAPI"]
+# )
+
+# assert result["new"] == ["Used FastAPI"]
+# assert result["missing"] == ["Used Python"]
+# assert result["common"] == ["built apis"]
+
+# print("compare_lists tests passed!")
 
 # def test_save_profile():
 
