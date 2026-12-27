@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr, Field
-from typing import Optional
+from typing import Optional, Literal
 
 
 class PersonalInfo(BaseModel):
@@ -66,3 +66,12 @@ class UserProfile(BaseModel):
     positions_of_responsibility: list[PositionOfResponsibility] = Field(default_factory=list)
     extracurricular_activities: list[ExtracurricularActivity] = Field(default_factory=list)
 
+class ProfileChange(BaseModel):
+    section: str
+    change_type: Literal["new", "modified", "missing"]
+    old_value: Optional[dict | str | list] = None
+    new_value: Optional[dict | str | list] = None
+    decision: Literal["pending", "approved", "rejected"] = "pending"
+
+class ProfileReview(BaseModel):
+    changes: list[ProfileChange] = Field(default_factory=list)
