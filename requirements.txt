@@ -3,3 +3,4 @@ email-validator
 pymupdf
 google-genai
 python-dotenv
+pytest
