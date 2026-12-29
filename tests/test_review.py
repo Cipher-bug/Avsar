@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.models import ProfileChange, ProfileReview
-from app.review import generate_review
+from app.review import generate_review, set_change_decision
 
 
 def empty_comparison():
@@ -112,7 +112,7 @@ def test_generate_review_detects_experience_changes():
 
     review = generate_review(comparison)
 
-    assert len(review.changes) == 3
+    assert len(review.changes) == 2
 
     changes = {
         change.section + "." + change.change_type: change
@@ -121,13 +121,11 @@ def test_generate_review_detects_experience_changes():
 
     assert "experience.duration.modified" in changes
     assert "experience.description.new" in changes
-    assert "experience.description.missing" in changes
 
     assert changes["experience.duration.modified"].old_value["value"] == "Jan-June 2025"
     assert changes["experience.duration.modified"].new_value["value"] == "Jan-Aug 2025"
 
     assert changes["experience.description.new"].new_value["value"] == "Improved performance"
-    assert changes["experience.description.missing"].old_value["value"] == "Wrote documentation"
 
 
 def test_generate_review_detects_new_and_missing_items():
@@ -151,8 +149,8 @@ def test_generate_review_detects_new_and_missing_items():
 
     review = generate_review(comparison)
 
-    # 9 sections × 2 changes each
-    assert len(review.changes) == 18
+    # Only 9 new items should generate review requests
+    assert len(review.changes) == 9
 
     for section in sections:
         new_change = next(
@@ -161,16 +159,14 @@ def test_generate_review_detects_new_and_missing_items():
             and change.change_type == "new"
         )
 
-        missing_change = next(
-            change for change in review.changes
-            if change.section == section
-            and change.change_type == "missing"
-        )
-
         assert new_change.new_value == "new-item"
-        assert missing_change.old_value == "old-item"
         assert new_change.decision == "pending"
-        assert missing_change.decision == "pending"
+
+    # Missing items must never generate review requests
+    assert all(
+        change.change_type != "missing"
+        for change in review.changes
+    )
 
 def test_generate_review_detects_personal_info_and_summary_changes():
     comparison = empty_comparison()
@@ -276,7 +272,7 @@ def test_generate_review_detects_project_changes():
 
     review = generate_review(comparison)
 
-    assert len(review.changes) == 6
+    assert len(review.changes) == 4
 
     change_types = [
         (change.section, change.change_type)
@@ -284,9 +280,7 @@ def test_generate_review_detects_project_changes():
     ]
 
     assert ("projects.technologies", "new") in change_types
-    assert ("projects.technologies", "missing") in change_types
     assert ("projects.descriptions", "new") in change_types
-    assert ("projects.descriptions", "missing") in change_types
     assert ("projects.github", "modified") in change_types
     assert ("projects.live", "modified") in change_types
 
@@ -344,7 +338,7 @@ def test_generate_review_detects_por_changes():
 
     review = generate_review(comparison)
 
-    assert len(review.changes) == 3
+    assert len(review.changes) == 2
 
     change_types = [
         (change.section, change.change_type)
@@ -353,7 +347,11 @@ def test_generate_review_detects_por_changes():
 
     assert ("por.duration", "modified") in change_types
     assert ("por.description", "new") in change_types
-    assert ("por.description", "missing") in change_types
+
+    assert all(
+        change.change_type != "missing"
+        for change in review.changes
+    )
 
 def test_generate_review_detects_extracurricular_changes():
     comparison = empty_comparison()
@@ -380,7 +378,7 @@ def test_generate_review_detects_extracurricular_changes():
 
     review = generate_review(comparison)
 
-    assert len(review.changes) == 4
+    assert len(review.changes) == 3
 
     change_types = [
         (change.section, change.change_type)
@@ -390,7 +388,11 @@ def test_generate_review_detects_extracurricular_changes():
     assert ("extracurricular.organisation", "modified") in change_types
     assert ("extracurricular.duration", "modified") in change_types
     assert ("extracurricular.description", "new") in change_types
-    assert ("extracurricular.description", "missing") in change_types
+
+    assert all(
+        change.change_type != "missing"
+        for change in review.changes
+    )
 
 def test_generate_review_detects_online_profile_changes():
     comparison = empty_comparison()
@@ -414,3 +416,44 @@ def test_generate_review_detects_online_profile_changes():
     assert change.old_value["value"] == "https://linkedin.com/old"
     assert change.new_value["value"] == "https://linkedin.com/new"
     assert change.decision == "pending"
+
+
+def test_approve_change():
+    review = ProfileReview(changes=[
+        ProfileChange(
+            section="skills",
+            change_type="new",
+            new_value={"skill": "Python"}
+        )
+    ])
+
+    result = set_change_decision(review, 0, "approved")
+
+    assert result.changes[0].decision == "approved"
+
+
+def test_reject_change():
+    review = ProfileReview(changes=[
+        ProfileChange(
+            section="skills",
+            change_type="new",
+            new_value={"skill": "Python"}
+        )
+    ])
+
+    result = set_change_decision(review, 0, "rejected")
+
+    assert result.changes[0].decision == "rejected"
+
+
+def test_invalid_decision():
+    review = ProfileReview(changes=[
+        ProfileChange(
+            section="skills",
+            change_type="new",
+            new_value={"skill": "Python"}
+        )
+    ])
+
+    with pytest.raises(ValueError):
+        set_change_decision(review, 0, "maybe")

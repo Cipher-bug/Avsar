@@ -1,4 +1,3 @@
-
 import pytest
 
 from app.compare import (
@@ -175,7 +174,7 @@ def new_profile():
         skills=Skills(
             categories=[
                 SkillCategory(
-                    category="Languages",
+                    category="Backend",
                     skills=["Python", "Java"]
                 ),
                 SkillCategory(
@@ -265,6 +264,7 @@ def new_profile():
         ]
     )
 
+
 def test_compare_personal_info(existing_profile, new_profile):
 
     result = compare_personal_info(existing_profile, new_profile)
@@ -286,6 +286,7 @@ def test_compare_summary(existing_profile, new_profile):
     assert result["old"] == existing_profile.summary
     assert result["new"] == new_profile.summary
 
+
 def test_diff_by_key():
 
     old_items = ["Python", "C++", "Java"]
@@ -298,11 +299,12 @@ def test_diff_by_key():
     )
 
     assert result["new"] == ["JavaScript"]
-    assert result["missing"] == ["C++"]
+    assert result["missing"] == []
     assert result["common"] == [
         {"old": "Python", "new": "Python"},
         {"old": "Java", "new": "Java"}
     ]
+
 
 def test_compare_lists():
 
@@ -312,8 +314,9 @@ def test_compare_lists():
     result = compare_lists(old_list, new_list)
 
     assert result["new"] == ["Used FastAPI"]
-    assert result["missing"] == ["Used Python"]
+    assert result["missing"] == []
     assert result["common"] == ["built apis", "Created Dashboard"]
+
 
 def test_compare_education(existing_profile, new_profile):
 
@@ -339,8 +342,7 @@ def test_compare_experience(existing_profile, new_profile):
     assert len(result["new"]) == 1
     assert result["new"][0]["organisation"] == "Data Labs"
 
-    assert len(result["missing"]) == 1
-    assert result["missing"][0]["organisation"] == "XYZ Club"
+    assert result["missing"] == []
 
     assert len(result["common"]) == 1
     assert result["details"][0]["duration"]["changed"] is True
@@ -352,12 +354,24 @@ def test_compare_skills(existing_profile, new_profile):
 
     result = compare_skills(existing_profile, new_profile)
 
-    assert result["new"] == ["Java", "Git", "API"]
-    assert result["missing"] == ["C++"]
-
-    assert result["common"] == [
-        {"old": "Python", "new": "Python"}
+    # New skills with their categories
+    assert result["new"] == [
+        {"skill": "Java", "category": "Backend"},
+        {"skill": "Git", "category": "Developer Tools"},
+        {"skill": "API", "category": "Developer Tools"}
     ]
+
+    # Missing skill with its old category
+    assert result["missing"] == []
+
+    # Python remains common despite moving categories
+    python = next(
+        item for item in result["common"]
+        if item["new"]["skill"] == "Python"
+    )
+
+    assert python["old"]["category"] == "Languages"
+    assert python["new"]["category"] == "Backend"
 
 
 def test_compare_projects(existing_profile, new_profile):
@@ -367,15 +381,14 @@ def test_compare_projects(existing_profile, new_profile):
     assert len(result["new"]) == 1
     assert result["new"][0]["name"] == "Avsar"
 
-    assert len(result["missing"]) == 1
-    assert result["missing"][0]["name"] == "QuickAid"
+    assert result["missing"] == []
 
     assert len(result["common"]) == 1
 
     details = result["details"][0]["comparison"]
 
     assert details["technologies"]["new"] == ["FastAPI"]
-    assert details["technologies"]["missing"] == ["Streamlit"]
+    assert details["technologies"]["missing"] == []
 
     assert details["descriptions"]["new"] == [
         "Displays coding statistics"
@@ -389,7 +402,7 @@ def test_compare_achievements(existing_profile, new_profile):
     result = compare_achievements(existing_profile, new_profile)
 
     assert result["new"][0]["title"] == "LeetCode Knight"
-    assert result["missing"][0]["title"] == "Codeforces Specialist"
+    assert result["missing"] == []
 
     assert result["details"]["Hackathon Winner"]["date"]["changed"] is True
 
@@ -428,7 +441,7 @@ def test_compare_online_profiles(existing_profile, new_profile):
     result = compare_online_profiles(existing_profile, new_profile)
 
     assert result["new"][0]["platform"] == "Codeforces"
-    assert result["missing"][0]["platform"] == "LinkedIn"
+    assert result["missing"] == []
 
     assert result["details"]["GitHub"]["changed"] is True
 
@@ -443,9 +456,7 @@ def test_compare_coursework(existing_profile, new_profile):
 
     assert result["new"] == ["Machine Learning"]
 
-    assert result["missing"] == [
-        "Database Management Systems"
-    ]
+    assert result["missing"] == []
 
     assert result["common"] == [
         {"old": "Data Structures", "new": "Data Structures"},

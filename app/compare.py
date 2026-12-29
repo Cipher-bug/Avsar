@@ -12,12 +12,12 @@ def compare_personal_info(existing_profile, new_profile):
         "email": {
             "old": old.email,
             "new": new.email,
-            "changed": normalize_text(old.email) != normalize_text(new.email)
+            "changed": new.email is not None and normalize_text(old.email) != normalize_text(new.email)
         },
         "phone": {
             "old": old.phone,
             "new": new.phone,
-            "changed": old.phone != new.phone
+            "changed": has_incoming_change(old.phone, new.phone)
         }
     }
 
@@ -29,7 +29,7 @@ def compare_summary(existing_profile, new_profile):
     return {
         "old": old_summary,
         "new": new_summary,
-        "changed": old_summary != new_summary
+        "changed": has_incoming_change(old_summary, new_summary)
     }
 
 def compare_education(existing_profile, new_profile):
@@ -58,13 +58,13 @@ def compare_education(existing_profile, new_profile):
             "graduation_year": {
                 "old": old["graduation_year"],
                 "new": new["graduation_year"],
-                "changed": old["graduation_year"] != new["graduation_year"]
+                "changed": has_incoming_change(old["graduation_year"], new["graduation_year"])
             },
 
             "grade": {
                 "old": old["grade"],
                 "new": new["grade"],
-                "changed": old["grade"] != new["grade"]
+                "changed": has_incoming_change(old["grade"], new["grade"])
             }
         })
 
@@ -95,7 +95,7 @@ def compare_experience(existing_profile, new_profile):
             "duration": {
                 "old": old["duration"],
                 "new": new["duration"],
-                "changed": old["duration"] != new["duration"]
+                "changed": has_incoming_change(old["duration"], new["duration"])
             },
             "description": compare_lists(
                 old["description"],
@@ -113,13 +113,19 @@ def compare_experience(existing_profile, new_profile):
 def compare_skills(existing_profile, new_profile):
 
     existing_skills = [
-        skill
+        {
+            "skill": skill,
+            "category": category.category
+        }
         for category in existing_profile.skills.categories
         for skill in category.skills
     ]
 
     new_skills = [
-        skill
+        {
+            "skill": skill,
+            "category": category.category
+        }
         for category in new_profile.skills.categories
         for skill in category.skills
     ]
@@ -127,7 +133,7 @@ def compare_skills(existing_profile, new_profile):
     return diff_by_key(
         existing_skills,
         new_skills,
-        lambda skill: skill
+        lambda item: item["skill"]
     )
 
 def compare_project_details(existing_project, new_project):
@@ -142,8 +148,8 @@ def compare_project_details(existing_project, new_project):
         new_project.description
     )
 
-    github_changed = existing_project.github != new_project.github
-    live_changed = existing_project.live != new_project.live
+    github_changed = has_incoming_change(existing_project.github, new_project.github)
+    live_changed = has_incoming_change(existing_project.live, new_project.live)
 
     return {
         "technologies": technology_diff,
@@ -219,12 +225,12 @@ def compare_achievements(existing_profile, new_profile):
             "description": {
                 "old": old["description"],
                 "new": new["description"],
-                "changed": old["description"] != new["description"]
+                "changed": has_incoming_change(old["description"], new["description"])
             },
             "date": {
                 "old": old["date"],
                 "new": new["date"],
-                "changed": old["date"] != new["date"]
+                "changed":has_incoming_change(old["date"], new["date"])
             }
         }
 
@@ -255,7 +261,7 @@ def compare_por(existing_profile, new_profile):
             "duration": {
                 "old": old["duration"],
                 "new": new["duration"],
-                "changed": old["duration"] != new["duration"]
+                "changed":has_incoming_change(old["duration"], new["duration"])
             },
             "description": compare_lists(
                 old["description"],
@@ -288,12 +294,12 @@ def compare_extracurricular(existing_profile, new_profile):
             "organisation": {
                 "old": old["organisation"],
                 "new": new["organisation"],
-                "changed": old["organisation"] != new["organisation"]
+                "changed": has_incoming_change(old["organisation"], new["organisation"])
             },
             "duration": {
                 "old": old["duration"],
                 "new": new["duration"],
-                "changed": old["duration"] != new["duration"]
+                "changed": has_incoming_change(old["duration"], new["duration"])
             },
             "description": compare_lists(
                 old["description"],
@@ -424,10 +430,7 @@ def compare_lists(old_list, new_list):
             if key not in old_map
         ],
 
-        "missing": [
-            item for key, item in old_map.items()
-            if key not in new_map
-        ],
+        "missing": [],
 
         "common": [
             item for key, item in new_map.items()
@@ -453,12 +456,6 @@ def diff_by_key(existing_items, new_items, key_func):
         if key not in existing_map
     ]
 
-    missing_items_result = [
-        serialize_item(item)
-        for key, item in existing_map.items()
-        if key not in new_map
-    ]
-
     common_items_result = [
         {
             "old": serialize_item(existing_map[key]),
@@ -470,8 +467,10 @@ def diff_by_key(existing_items, new_items, key_func):
 
     return {
         "new": new_items_result,
-        "missing": missing_items_result,
+        "missing": [],
         "common": common_items_result
     }
 
+def has_incoming_change(old, new):
+    return new is not None and old != new
 

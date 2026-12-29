@@ -10,16 +10,15 @@ def add_list_changes(review, section, comparison):
             )
         )
 
-    for item in comparison["missing"]:
-        review.changes.append(
-            ProfileChange(
-                section=section,
-                change_type="missing",
-                old_value=item
-            )
-        )
+def has_incoming_value(value):
+    if isinstance(value, dict) and "value" in value:
+        return value["value"] is not None
+
+    return value is not None
 
 def add_modified_change(review, section, old_value, new_value):
+    if not has_incoming_value(new_value):
+        return
     review.changes.append(
         ProfileChange(
             section=section,
@@ -90,19 +89,6 @@ def add_experience_changes(review, comparison):
                 )
             )
 
-        for value in description["missing"]:
-            review.changes.append(
-                ProfileChange(
-                    section="experience.description",
-                    change_type="missing",
-                    old_value={
-                        "organisation": item["organisation"],
-                        "role": item["role"],
-                        "value": value
-                    }
-                )
-            )
-
 def add_project_changes(review, comparison):
     for item in comparison["projects"]["details"]:
         project_name = item["name"]
@@ -116,18 +102,6 @@ def add_project_changes(review, comparison):
                         section=f"projects.{field}",
                         change_type="new",
                         new_value={
-                            "project": project_name,
-                            "value": value
-                        }
-                    )
-                )
-
-            for value in details[field]["missing"]:
-                review.changes.append(
-                    ProfileChange(
-                        section=f"projects.{field}",
-                        change_type="missing",
-                        old_value={
                             "project": project_name,
                             "value": value
                         }
@@ -213,19 +187,6 @@ def add_por_changes(review, comparison):
                 )
             )
 
-        for value in description["missing"]:
-            review.changes.append(
-                ProfileChange(
-                    section="por.description",
-                    change_type="missing",
-                    old_value={
-                        "role": role,
-                        "organisation": organisation,
-                        "value": value
-                    }
-                )
-            )
-
 def add_extracurricular_changes(review, comparison):
     for title, details in comparison["extracurricular"]["details"].items():
 
@@ -256,18 +217,6 @@ def add_extracurricular_changes(review, comparison):
                     section="extracurricular.description",
                     change_type="new",
                     new_value={
-                        "title": title,
-                        "value": value
-                    }
-                )
-            )
-
-        for value in description["missing"]:
-            review.changes.append(
-                ProfileChange(
-                    section="extracurricular.description",
-                    change_type="missing",
-                    old_value={
                         "title": title,
                         "value": value
                     }
@@ -344,3 +293,18 @@ def generate_review(comparison):
 
     return review
 
+def set_change_decision(
+    review: ProfileReview,
+    change_index: int,
+    decision: str
+) -> ProfileReview:
+
+    if decision not in ["approved", "rejected"]:
+        raise ValueError("Decision must be 'approved' or 'rejected'")
+
+    if change_index < 0 or change_index >= len(review.changes):
+        raise IndexError("Invalid change index")
+
+    review.changes[change_index].decision = decision
+
+    return review
