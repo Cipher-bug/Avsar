@@ -39,7 +39,7 @@ def test_extract_profile_success():
 
     call_args = mock_client.models.generate_content.call_args
 
-    assert call_args.kwargs["model"] == "gemini-3.8-flash"
+    assert call_args.kwargs["model"] == "gemini-3.5-flash"
     assert call_args.kwargs["config"].response_schema == UserProfile
 
 

@@ -1,7 +1,13 @@
-from app.gemini_client import client
 
-for model in client.models.list():
-    actions = getattr(model, "supported_actions", []) or []
+from app.gemini_client import create_gemini_client
 
-    if "generateContent" in actions:
+
+def list_models():
+    client = create_gemini_client()
+
+    for model in client.models.list():
         print(model.name)
+
+
+if __name__ == "__main__":
+    list_models()

@@ -1,6 +1,4 @@
-from app.normalization import normalize_text
-
-
+from app.normalization import normalize_text, normalize_grade, normalize_education_degree
 
 def compare_personal_info(existing_profile, new_profile):
 
@@ -39,14 +37,17 @@ def compare_summary(existing_profile, new_profile):
 def compare_education(existing_profile, new_profile):
 
     result = diff_by_key(
-        existing_profile.education,
-        new_profile.education,
-        lambda edu: (
-            edu.institution,
+    existing_profile.education,
+    new_profile.education,
+    lambda edu: (
+        edu.institution,
+        normalize_education_degree(
             edu.degree,
             edu.field_of_study
-        )
+        ),
+        edu.field_of_study
     )
+)
 
     details = []
 
@@ -68,7 +69,10 @@ def compare_education(existing_profile, new_profile):
             "grade": {
                 "old": old["grade"],
                 "new": new["grade"],
-                "changed": has_incoming_change(old["grade"], new["grade"])
+                "changed": (
+                    new["grade"] is not None
+                    and normalize_grade(old["grade"]) != normalize_grade(new["grade"])
+                )
             }
         })
 

@@ -1,4 +1,5 @@
 import pytest
+from app.normalization import normalize_grade
 
 from app.compare import (
     compare_profiles,
@@ -474,3 +475,42 @@ def test_compare_profiles_json_serialization(existing_profile, new_profile):
 
     assert isinstance(json_output, str)
     assert json.loads(json_output) == result
+
+
+def test_normalize_grade_removes_cgpa_prefix():
+    assert normalize_grade("CGPA: 8.514") == "8.514"
+    assert normalize_grade("8.514") == "8.514"
+
+
+def test_normalize_grade_removes_gpa_prefix():
+    assert normalize_grade("GPA: 9.2") == "9.2"
+
+
+def test_normalize_grade_preserves_percentage():
+    assert normalize_grade("94.4%") == "94.4%"
+    assert normalize_grade("94.4") != normalize_grade("94.4%")
+
+
+def test_compare_education_matches_expanded_degree_wording(
+    existing_profile, new_profile
+):
+    new_profile.education[0].degree = (
+        "B.Tech in Software Engineering"
+    )
+
+    result = compare_education(existing_profile, new_profile)
+
+    # The qualification should match, not appear as a new entry.
+    assert len(result["new"]) == 1
+    assert result["new"][0]["institution"] == "ABC School"
+
+    assert len(result["common"]) == 1
+
+    # Original incoming wording must be preserved.
+    assert (
+        result["common"][0]["new"]["degree"]
+        == "B.Tech in Software Engineering"
+    )
+
+
+
