@@ -61,7 +61,6 @@ def apply_skills_changes(profile, review):
             )
 
             if category is None:
-
                 category = SkillCategory(
                     category=category_name,
                     skills=[]
@@ -79,14 +78,18 @@ def apply_skills_changes(profile, review):
             category_name = change.old_value["category"]
 
             for category in profile.skills.categories:
-                if category.category == category_name:
-                    if skill in category.skills:
-                        category.skills.remove(skill)
+                if normalize_text(category.category) == normalize_text(category_name):
 
-                        if not category.skills:
-                            profile.skills.categories.remove(category)
+                    category.skills = [
+                        existing_skill
+                        for existing_skill in category.skills
+                        if normalize_text(existing_skill) != normalize_text(skill)
+                    ]
 
-                        break
+                    if not category.skills:
+                        profile.skills.categories.remove(category)
+
+                    break
 
 
 def apply_education_changes(profile, review):
@@ -141,7 +144,6 @@ def apply_project_changes(profile, review):
         if change.decision != "approved":
             continue
 
-        # Add or remove complete projects
         if change.section == "projects":
 
             if change.change_type == "new":
@@ -150,7 +152,7 @@ def apply_project_changes(profile, review):
                 existing_project = next(
                     (
                         item for item in profile.projects
-                        if item.name == incoming_project.name
+                        if normalize_text(item.name) == normalize_text(incoming_project.name)
                     ),
                     None
                 )
@@ -160,7 +162,10 @@ def apply_project_changes(profile, review):
 
                 else:
                     for technology in incoming_project.technologies:
-                        if technology not in existing_project.technologies:
+                        if not any(
+                            normalize_text(existing) == normalize_text(technology)
+                            for existing in existing_project.technologies
+                        ):
                             existing_project.technologies.append(technology)
 
                     for description in incoming_project.description:
@@ -178,12 +183,11 @@ def apply_project_changes(profile, review):
 
                 profile.projects = [
                     project for project in profile.projects
-                    if project.name != project_name
+                    if normalize_text(project.name) != normalize_text(project_name)
                 ]
 
             continue
 
-        # Handle changes inside existing projects
         if not change.section.startswith("projects."):
             continue
 
@@ -200,14 +204,13 @@ def apply_project_changes(profile, review):
                 if normalize_text(item.name) == normalize_text(project_name)
             ),
             None
-        )       
+        )
 
         if project is None:
             continue
 
         field = change.section.split(".")[1]
 
-        # Technologies and descriptions
         if field in ["technologies", "descriptions"]:
 
             attribute = (
@@ -230,7 +233,6 @@ def apply_project_changes(profile, review):
                 if value in values:
                     values.remove(value)
 
-        # GitHub and live URLs
         elif field in ["github", "live"]:
             if change.change_type == "modified":
                 if new["value"] is not None:
@@ -257,8 +259,8 @@ def apply_experience_changes(profile, review):
                 profile.experience = [
                     item for item in profile.experience
                     if not (
-                        item.organisation == old["organisation"]
-                        and item.role == old["role"]
+                        normalize_text(item.organisation) == normalize_text(old["organisation"])
+                        and normalize_text(item.role) == normalize_text(old["role"])
                     )
                 ]
 
@@ -276,8 +278,8 @@ def apply_experience_changes(profile, review):
             (
                 item for item in profile.experience
                 if (
-                    item.organisation == data["organisation"]
-                    and item.role == data["role"]
+                    normalize_text(item.organisation) == normalize_text(data["organisation"])
+                    and normalize_text(item.role) == normalize_text(data["role"])
                 )
             ),
             None
@@ -313,7 +315,6 @@ def apply_por_changes(profile, review):
         if change.decision != "approved":
             continue
 
-        # Add or remove complete POR entries
         if change.section == "por":
 
             if change.change_type == "new":
@@ -330,8 +331,8 @@ def apply_por_changes(profile, review):
                     item
                     for item in profile.positions_of_responsibility
                     if not (
-                        item.role == old["role"]
-                        and item.organisation == old["organisation"]
+                        normalize_text(item.role) == normalize_text(old["role"])
+                        and normalize_text(item.organisation) == normalize_text(old["organisation"])
                     )
                 ]
 
@@ -349,8 +350,8 @@ def apply_por_changes(profile, review):
                 item
                 for item in profile.positions_of_responsibility
                 if (
-                    item.role == data["role"]
-                    and item.organisation == data["organisation"]
+                    normalize_text(item.role) == normalize_text(data["role"])
+                    and normalize_text(item.organisation) == normalize_text(data["organisation"])
                 )
             ),
             None
@@ -384,7 +385,6 @@ def apply_achievement_changes(profile, review):
         if change.decision != "approved":
             continue
 
-        # Add or remove complete achievements
         if change.section == "achievements":
 
             if change.change_type == "new":
@@ -397,7 +397,7 @@ def apply_achievement_changes(profile, review):
 
                 profile.achievements = [
                     item for item in profile.achievements
-                    if item.title != old["title"]
+                    if normalize_text(item.title) != normalize_text(old["title"])
                 ]
 
             continue
@@ -413,7 +413,7 @@ def apply_achievement_changes(profile, review):
         achievement = next(
             (
                 item for item in profile.achievements
-                if item.title == title
+                if normalize_text(item.title) == normalize_text(title)
             ),
             None
         )
@@ -434,7 +434,6 @@ def apply_extracurricular_changes(profile, review):
         if change.decision != "approved":
             continue
 
-        # Add or remove complete activities
         if change.section == "extracurricular":
 
             if change.change_type == "new":
@@ -450,7 +449,7 @@ def apply_extracurricular_changes(profile, review):
                 profile.extracurricular_activities = [
                     item
                     for item in profile.extracurricular_activities
-                    if item.title != old["title"]
+                    if normalize_text(item.title) != normalize_text(old["title"])
                 ]
 
             continue
@@ -466,7 +465,7 @@ def apply_extracurricular_changes(profile, review):
             (
                 item
                 for item in profile.extracurricular_activities
-                if item.title == data["title"]
+                if normalize_text(item.title) == normalize_text(data["title"])
             ),
             None
         )
@@ -512,7 +511,7 @@ def apply_online_profile_changes(profile, review):
                 profile.online_profiles.profiles = [
                     item
                     for item in profile.online_profiles.profiles
-                    if item.platform != platform
+                    if normalize_text(item.platform) != normalize_text(platform)
                 ]
 
             continue
@@ -527,13 +526,14 @@ def apply_online_profile_changes(profile, review):
                 (
                     item
                     for item in profile.online_profiles.profiles
-                    if item.platform == platform
+                    if normalize_text(item.platform) == normalize_text(platform)
                 ),
                 None
             )
 
             if online_profile and change.change_type == "modified":
-                online_profile.url = new["value"]
+                if new["value"] is not None:
+                    online_profile.url = new["value"]
 
 
 def apply_coursework_changes(profile, review):
@@ -546,13 +546,18 @@ def apply_coursework_changes(profile, review):
             continue
 
         if change.change_type == "new":
-            if change.new_value not in profile.coursework:
+            if not any(
+                normalize_text(existing) == normalize_text(change.new_value)
+                for existing in profile.coursework
+            ):
                 profile.coursework.append(change.new_value)
 
         elif change.change_type == "missing":
-            if change.old_value in profile.coursework:
-                profile.coursework.remove(change.old_value)
-
+            profile.coursework = [
+                existing
+                for existing in profile.coursework
+                if normalize_text(existing) != normalize_text(change.old_value)
+            ]
 
 
 def apply_approved_changes(profile, review):
@@ -571,3 +576,5 @@ def apply_approved_changes(profile, review):
     apply_coursework_changes(updated_profile, review)
 
     return updated_profile
+
+

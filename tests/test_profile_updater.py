@@ -282,3 +282,93 @@ def test_skill_uses_existing_category_with_different_capitalization(sample_profi
     assert updated.skills.categories[0].category == "Languages"
     assert updated.skills.categories[0].skills == ["Python", "Java"]
 
+
+def test_skill_removal_with_different_capitalization(sample_profile):
+    sample_profile.skills.categories = [
+        SkillCategory(
+            category="Languages",
+            skills=["Python", "C++"]
+        )
+    ]
+
+    review = ProfileReview(changes=[
+        ProfileChange(
+            section="skills",
+            change_type="missing",
+            old_value={
+                "skill": "python",
+                "category": "languages"
+            },
+            decision="approved"
+        )
+    ])
+
+    updated = apply_approved_changes(sample_profile, review)
+
+    assert len(updated.skills.categories) == 1
+    assert updated.skills.categories[0].category == "Languages"
+    assert updated.skills.categories[0].skills == ["C++"]
+
+
+def test_project_creation_with_different_capitalization(sample_profile):
+    sample_profile.projects = [
+        Project(
+            name="CP Tracker",
+            technologies=["Python"],
+            description=["Tracks coding progress"]
+        )
+    ]
+
+    review = ProfileReview(changes=[
+        ProfileChange(
+            section="projects",
+            change_type="new",
+            new_value={
+                "name": "cp tracker",
+                "technologies": ["FastAPI"],
+                "description": ["Displays statistics"]
+            },
+            decision="approved"
+        )
+    ])
+
+    updated = apply_approved_changes(sample_profile, review)
+
+    assert len(updated.projects) == 1
+    assert updated.projects[0].name == "CP Tracker"
+    assert updated.projects[0].technologies == ["Python", "FastAPI"]
+
+
+def test_coursework_addition_with_different_capitalization(sample_profile):
+    sample_profile.coursework = ["Data Structures"]
+
+    review = ProfileReview(changes=[
+        ProfileChange(
+            section="coursework",
+            change_type="new",
+            new_value=" data structures ",
+            decision="approved"
+        )
+    ])
+
+    updated = apply_approved_changes(sample_profile, review)
+
+    assert len(updated.coursework) == 1
+    assert updated.coursework[0] == "Data Structures"
+
+
+def test_coursework_removal_with_different_capitalization(sample_profile):
+    sample_profile.coursework = ["Data Structures", "Operating Systems"]
+
+    review = ProfileReview(changes=[
+        ProfileChange(
+            section="coursework",
+            change_type="missing",
+            old_value="data structures",
+            decision="approved"
+        )
+    ])
+
+    updated = apply_approved_changes(sample_profile, review)
+
+    assert updated.coursework == ["Operating Systems"]
