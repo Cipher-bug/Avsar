@@ -5,3 +5,5 @@ __pycache__/
 .pytest_cache/
 data/master_profile.json
 data/test_profile.json
+data/profile_review.json
+data/*.pdf

@@ -204,13 +204,6 @@ def update_profile():
 
     save_profile(updated_profile, str(master_path))
 
-    updated_profile = apply_approved_changes(
-        old_profile,
-        review
-    )
-
-    save_profile(updated_profile, str(master_path))
-
     print("\n" + "=" * 55)
     print("PROFILE UPDATE COMPLETE")
     print(f"Approved changes: {approved}")
