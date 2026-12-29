@@ -8,8 +8,7 @@ from app.models import (
     ExtracurricularActivity,
     OnlineProfile
 )
-
-
+from app.normalization import normalize_text
 
 def apply_personal_info_changes(profile, review):
     for change in review.changes:
@@ -55,9 +54,8 @@ def apply_skills_changes(profile, review):
 
             category = next(
                 (
-                    category
-                    for category in profile.skills.categories
-                    if category.category == category_name
+                    category for category in profile.skills.categories
+                    if normalize_text(category.category) == normalize_text(category_name)
                 ),
                 None
             )
@@ -70,7 +68,10 @@ def apply_skills_changes(profile, review):
                 )
                 profile.skills.categories.append(category)
 
-            if skill not in category.skills:
+            if not any(
+                normalize_text(existing_skill) == normalize_text(skill)
+                for existing_skill in category.skills
+            ):
                 category.skills.append(skill)
 
         elif change.change_type == "missing":
@@ -107,9 +108,9 @@ def apply_education_changes(profile, review):
                 profile.education = [
                     item for item in profile.education
                     if not (
-                        item.institution == old["institution"]
-                        and item.degree == old["degree"]
-                        and item.field_of_study == old.get("field_of_study")
+                        normalize_text(item.institution) == normalize_text(old["institution"])
+                        and normalize_text(item.degree) == normalize_text(old["degree"])
+                        and normalize_text(item.field_of_study) == normalize_text(old["field_of_study"])
                     )
                 ]
 
@@ -122,9 +123,9 @@ def apply_education_changes(profile, review):
 
             for item in profile.education:
                 if (
-                    item.institution == old["institution"]
-                    and item.degree == old["degree"]
-                    and item.field_of_study == old["field_of_study"]
+                    normalize_text(item.institution) == normalize_text(old["institution"])
+                    and normalize_text(item.degree) == normalize_text(old["degree"])
+                    and normalize_text(item.field_of_study) == normalize_text(old["field_of_study"])
                 ):
                     # Don't erase existing data from an empty extraction.
                     if new["value"] is not None:
@@ -196,10 +197,10 @@ def apply_project_changes(profile, review):
         project = next(
             (
                 item for item in profile.projects
-                if item.name == project_name
+                if normalize_text(item.name) == normalize_text(project_name)
             ),
             None
-        )
+        )       
 
         if project is None:
             continue

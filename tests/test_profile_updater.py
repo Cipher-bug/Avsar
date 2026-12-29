@@ -3,11 +3,14 @@ import pytest
 from app.models import (
     UserProfile,
     PersonalInfo,
+    Education,
     Skills,
+    SkillCategory,
     Project,
     ProfileReview,
     ProfileChange
 )
+
 from app.profile_updater import apply_approved_changes
 
 
@@ -173,7 +176,6 @@ def test_existing_project_technology_is_preserved_when_omitted(sample_profile):
     ]
 
 
-
 def test_none_does_not_overwrite_existing_phone(sample_profile):
     review = ProfileReview(changes=[
         ProfileChange(
@@ -190,5 +192,93 @@ def test_none_does_not_overwrite_existing_phone(sample_profile):
     assert updated.personal_info.phone == "9876543210"
 
 
+def test_education_grade_updates_with_different_capitalization(sample_profile):
+    sample_profile.education = [
+        Education(
+            institution="DTU",
+            degree="B.Tech",
+            field_of_study="Software Engineering",
+            grade="8.5 CGPA"
+        )
+    ]
 
+    review = ProfileReview(changes=[
+        ProfileChange(
+            section="education.grade",
+            change_type="modified",
+            old_value={
+                "institution": "dtu",
+                "degree": "b.tech",
+                "field_of_study": "software engineering",
+                "value": "8.5 CGPA"
+            },
+            new_value={"value": "8.7 CGPA"},
+            decision="approved"
+        )
+    ])
+
+    updated = apply_approved_changes(sample_profile, review)
+
+    assert updated.education[0].grade == "8.7 CGPA"
+    assert updated.education[0].institution == "DTU"
+
+
+def test_project_github_updates_with_different_capitalization(sample_profile):
+    sample_profile.projects = [
+        Project(
+            name="CP Tracker",
+            technologies=["Python"],
+            description=["Tracks progress"],
+            github="https://github.com/old-link"
+        )
+    ]
+
+    review = ProfileReview(changes=[
+        ProfileChange(
+            section="projects.github",
+            change_type="modified",
+            old_value={
+                "project": "cp tracker",
+                "value": "https://github.com/old-link"
+            },
+            new_value={
+                "project": "cp tracker",
+                "value": "https://github.com/new-link"
+            },
+            decision="approved"
+        )
+    ])
+
+    updated = apply_approved_changes(sample_profile, review)
+
+    assert len(updated.projects) == 1
+    assert updated.projects[0].github == "https://github.com/new-link"
+    assert updated.projects[0].name == "CP Tracker"
+
+
+def test_skill_uses_existing_category_with_different_capitalization(sample_profile):
+    sample_profile.skills.categories = [
+        SkillCategory(
+            category="Languages",
+            skills=["Python"]
+        )
+    ]
+
+    review = ProfileReview(changes=[
+        ProfileChange(
+            section="skills",
+            change_type="new",
+            new_value={
+                "skill": "Java",
+                "category": "languages"
+            },
+            decision="approved"
+        )
+    ])
+
+    updated = apply_approved_changes(sample_profile, review)
+
+    assert len(updated.skills.categories) == 1
+    assert updated.skills.categories[0].category == "Languages"
+    assert updated.skills.categories[0].skills == ["Python", "Java"]
 

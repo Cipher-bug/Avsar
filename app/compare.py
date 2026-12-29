@@ -1,3 +1,7 @@
+from app.normalization import normalize_text
+
+
+
 def compare_personal_info(existing_profile, new_profile):
 
     old = existing_profile.personal_info
@@ -386,13 +390,6 @@ def compare_profiles(existing_profile, new_profile):
         "online_profiles": online_profiles_result,
         "coursework": coursework_result
     }
-
-def normalize_text(value):
-
-    if value is None:
-        return None
-
-    return " ".join(value.casefold().split())
 
 def normalize_key(key):
     if isinstance(key, tuple):
