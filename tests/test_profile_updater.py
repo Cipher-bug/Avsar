@@ -372,3 +372,45 @@ def test_coursework_removal_with_different_capitalization(sample_profile):
     updated = apply_approved_changes(sample_profile, review)
 
     assert updated.coursework == ["Operating Systems"]
+
+
+def test_apply_education_grade_change_with_expanded_degree(
+    sample_profile
+):
+    sample_profile.education = [
+        Education(
+            institution="DTU",
+            degree="B.Tech",
+            field_of_study="Software Engineering",
+            graduation_year=2028,
+            grade="8.0"
+        )
+    ]
+
+    review = ProfileReview(changes=[
+        ProfileChange(
+            section="education.grade",
+            change_type="modified",
+            old_value={
+                "institution": "DTU",
+                "degree": "B.Tech in Software Engineering",
+                "field_of_study": "Software Engineering",
+                "value": "8.0"
+            },
+            new_value={
+                "institution": "DTU",
+                "degree": "B.Tech in Software Engineering",
+                "field_of_study": "Software Engineering",
+                "value": "8.7"
+            },
+            decision="approved"
+        )
+    ])
+
+    updated = apply_approved_changes(sample_profile, review)
+
+    assert updated.education[0].grade == "8.7"
+    assert sample_profile.education[0].grade == "8.0"
+
+
+    

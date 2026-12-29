@@ -8,7 +8,7 @@ from app.models import (
     ExtracurricularActivity,
     OnlineProfile
 )
-from app.normalization import normalize_text
+from app.normalization import normalize_text, normalize_education_degree
 
 def apply_personal_info_changes(profile, review):
     for change in review.changes:
@@ -112,7 +112,8 @@ def apply_education_changes(profile, review):
                     item for item in profile.education
                     if not (
                         normalize_text(item.institution) == normalize_text(old["institution"])
-                        and normalize_text(item.degree) == normalize_text(old["degree"])
+                        and normalize_education_degree(item.degree, item.field_of_study)== 
+                        normalize_education_degree( old["degree"], old["field_of_study"])
                         and normalize_text(item.field_of_study) == normalize_text(old["field_of_study"])
                     )
                 ]
@@ -127,7 +128,8 @@ def apply_education_changes(profile, review):
             for item in profile.education:
                 if (
                     normalize_text(item.institution) == normalize_text(old["institution"])
-                    and normalize_text(item.degree) == normalize_text(old["degree"])
+                    and normalize_education_degree(item.degree, item.field_of_study)== 
+                    normalize_education_degree( old["degree"], old["field_of_study"])
                     and normalize_text(item.field_of_study) == normalize_text(old["field_of_study"])
                 ):
                     # Don't erase existing data from an empty extraction.
