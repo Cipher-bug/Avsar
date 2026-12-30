@@ -574,10 +574,6 @@ def restore_backup_menu():
 
     master_path = Path("data/master_profile.json")
 
-    if not master_path.exists():
-        print("\nNo master profile found to restore.")
-        return
-
     backups = list_profile_backups(str(master_path))
 
     if not backups:
@@ -623,7 +619,8 @@ def restore_backup_menu():
     )
 
     print("\nProfile restored successfully.")
-    print(f"Previous master profile backed up at: {backup_path}")
+    if backup_path:
+        print(f"Previous master profile backed up at: {backup_path}")
 
 
 def manage_profile_menu():

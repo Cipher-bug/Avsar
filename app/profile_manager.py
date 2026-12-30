@@ -5,12 +5,16 @@ import shutil
 from app.profile_store import save_profile, load_profile
 
 def save_profile_with_backup(profile, file_path: str):
-    backup_path = create_backup(file_path)
+    backup_path = None
+
+    if Path(file_path).exists():
+        backup_path = create_backup(file_path)
 
     try:
         save_profile(profile, file_path)
     except Exception:
-        print(f"Backup available at: {backup_path}")
+        if backup_path:
+            print(f"Backup available at: {backup_path}")
         raise
 
     return backup_path

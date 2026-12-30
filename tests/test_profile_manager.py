@@ -365,3 +365,42 @@ def test_optional_field_rejects_detail_index():
         delete_profile_detail(
             profile, "education", 0, "grade", 0
         )
+
+
+def test_save_profile_with_backup_when_master_missing(tmp_path):
+    profile = create_profile()
+    profile_path = tmp_path / "master_profile.json"
+
+    backup = save_profile_with_backup(
+        profile, str(profile_path)
+    )
+
+    assert profile_path.exists()
+    assert backup is None
+
+    saved_profile = load_profile(str(profile_path))
+    assert saved_profile.personal_info.name == "Agrim"
+
+
+def test_restore_profile_backup_when_master_missing(tmp_path):
+    profile_path = tmp_path / "master_profile.json"
+    profile = create_profile()
+
+    # Create a backup from an existing profile.
+    save_profile(profile, str(profile_path))
+    backup = create_backup(str(profile_path))
+
+    # Simulate the master profile being deleted.
+    profile_path.unlink()
+
+    # Restore using the available backup.
+    result = restore_profile_backup(
+        str(backup), str(profile_path)
+    )
+
+    assert profile_path.exists()
+    assert result is None
+
+    restored = load_profile(str(profile_path))
+    assert restored.personal_info.name == "Agrim"
+    assert len(restored.projects) == 2
