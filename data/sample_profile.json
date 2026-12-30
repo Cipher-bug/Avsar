@@ -1,0 +1,149 @@
+
+{
+  "personal_info": {
+    "name": "Rahul Sharma",
+    "email": "rahul.sharma@example.com",
+    "phone": "+91-9876543210"
+  },
+  "summary": "Software Engineering student interested in backend development, machine learning, and problem solving. Experienced in building Python applications and working with APIs.",
+  "online_profiles": {
+    "profiles": [
+      {
+        "platform": "GitHub",
+        "url": "https://github.com/rahul-sharma-demo"
+      },
+      {
+        "platform": "LinkedIn",
+        "url": "https://www.linkedin.com/in/rahul-sharma-demo/"
+      },
+      {
+        "platform": "LeetCode",
+        "url": "https://leetcode.com/u/rahul-sharma-demo/"
+      }
+    ]
+  },
+  "education": [
+    {
+      "institution": "Delhi Institute of Technology",
+      "degree": "Bachelor of Technology",
+      "field_of_study": "Computer Science and Engineering",
+      "graduation_year": 2028,
+      "grade": "CGPA: 8.7"
+    },
+    {
+      "institution": "ABC Public School",
+      "degree": "Senior Secondary",
+      "field_of_study": "Science",
+      "graduation_year": 2024,
+      "grade": "92%"
+    }
+  ],
+  "coursework": [
+    "Data Structures and Algorithms",
+    "Database Management Systems",
+    "Operating Systems",
+    "Object-Oriented Programming",
+    "Machine Learning"
+  ],
+  "skills": {
+    "categories": [
+      {
+        "category": "Programming Languages",
+        "skills": ["Python", "C++", "Java", "SQL"]
+      },
+      {
+        "category": "Backend Development",
+        "skills": ["FastAPI", "REST APIs", "JSON"]
+      },
+      {
+        "category": "Data Science and Machine Learning",
+        "skills": ["NumPy", "Pandas", "Scikit-learn", "Matplotlib"]
+      },
+      {
+        "category": "Tools",
+        "skills": ["Git", "GitHub", "VS Code", "Postman"]
+      }
+    ]
+  },
+  "projects": [
+    {
+      "name": "Task Management API",
+      "technologies": ["Python", "FastAPI", "SQLite"],
+      "description": [
+        "Developed a REST API for managing tasks and user records.",
+        "Implemented CRUD operations and request validation.",
+        "Organised application logic into modular components."
+      ],
+      "github": "https://github.com/rahul-sharma-demo/task-management-api",
+      "live": null
+    },
+    {
+      "name": "Student Performance Analyzer",
+      "technologies": ["Python", "Pandas", "Matplotlib"],
+      "description": [
+        "Built a data analysis application to study student performance.",
+        "Processed datasets and visualised trends using charts.",
+        "Generated insights based on subject-wise performance."
+      ],
+      "github": "https://github.com/rahul-sharma-demo/student-performance-analyzer",
+      "live": null
+    },
+    {
+      "name": "Weather Dashboard",
+      "technologies": ["Python", "REST API", "Streamlit"],
+      "description": [
+        "Created a dashboard that retrieves weather information through an API.",
+        "Displayed current weather conditions and forecasts.",
+        "Added input validation and error handling."
+      ],
+      "github": "https://github.com/rahul-sharma-demo/weather-dashboard",
+      "live": null
+    }
+  ],
+  "experience": [
+    {
+      "role": "Python Development Intern",
+      "organisation": "TechNova Solutions",
+      "duration": "May 2026 - July 2026",
+      "description": [
+        "Assisted in developing backend functionality using Python.",
+        "Worked with REST APIs and structured JSON data.",
+        "Participated in debugging and testing application features."
+      ]
+    }
+  ],
+  "achievements": [
+    {
+      "title": "University Hackathon Finalist",
+      "description": "Selected as a finalist for developing a software prototype.",
+      "date": "2026"
+    },
+    {
+      "title": "Competitive Programming",
+      "description": "Solved 200+ programming problems across online coding platforms.",
+      "date": "2026"
+    }
+  ],
+  "positions_of_responsibility": [
+    {
+      "role": "Technical Club Coordinator",
+      "organisation": "University Coding Club",
+      "duration": "August 2026 - Present",
+      "description": [
+        "Coordinated technical workshops and coding sessions.",
+        "Helped organise student programming competitions."
+      ]
+    }
+  ],
+  "extracurricular_activities": [
+    {
+      "title": "Technical Workshop Volunteer",
+      "organisation": "University Technical Fest",
+      "duration": "March 2026",
+      "description": [
+        "Assisted in organising technical workshops.",
+        "Supported participant coordination and event operations."
+      ]
+    }
+  ]
+}
