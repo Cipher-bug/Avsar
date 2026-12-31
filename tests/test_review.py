@@ -24,7 +24,6 @@ def empty_comparison():
         "summary": {"old": None, "new": None, "changed": False}
     }
 
-
 def test_profile_change_creation():
     change = ProfileChange(
         section="skills",
@@ -37,7 +36,6 @@ def test_profile_change_creation():
     assert change.new_value == "FastAPI"
     assert change.decision == "pending"
 
-
 def test_invalid_change_type():
     with pytest.raises(ValidationError):
         ProfileChange(
@@ -45,7 +43,6 @@ def test_invalid_change_type():
             change_type="added",
             new_value="FastAPI"
         )
-
 
 def test_invalid_decision():
     with pytest.raises(ValidationError):
@@ -55,7 +52,6 @@ def test_invalid_decision():
             new_value="FastAPI",
             decision="maybe"
         )
-
 
 def test_profile_review_creation():
     change = ProfileChange(
@@ -68,7 +64,6 @@ def test_profile_review_creation():
 
     assert len(review.changes) == 1
     assert review.changes[0].decision == "pending"
-
 
 def test_empty_profile_review():
     review = ProfileReview()
@@ -126,7 +121,6 @@ def test_generate_review_detects_experience_changes():
     assert changes["experience.duration.modified"].new_value["value"] == "Jan-Aug 2025"
 
     assert changes["experience.description.new"].new_value["value"] == "Improved performance"
-
 
 def test_generate_review_detects_new_and_missing_items():
     comparison = empty_comparison()
@@ -417,7 +411,6 @@ def test_generate_review_detects_online_profile_changes():
     assert change.new_value["value"] == "https://linkedin.com/new"
     assert change.decision == "pending"
 
-
 def test_approve_change():
     review = ProfileReview(changes=[
         ProfileChange(
@@ -431,7 +424,6 @@ def test_approve_change():
 
     assert result.changes[0].decision == "approved"
 
-
 def test_reject_change():
     review = ProfileReview(changes=[
         ProfileChange(
@@ -444,7 +436,6 @@ def test_reject_change():
     result = set_change_decision(review, 0, "rejected")
 
     assert result.changes[0].decision == "rejected"
-
 
 def test_invalid_decision():
     review = ProfileReview(changes=[

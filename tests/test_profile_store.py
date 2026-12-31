@@ -1,4 +1,3 @@
-
 import json
 
 from app.models import UserProfile, PersonalInfo, Skills

@@ -1,4 +1,3 @@
-
 import pymupdf
 
 from app.parser import extract_text, extract_links
