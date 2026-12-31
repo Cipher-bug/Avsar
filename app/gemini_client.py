@@ -5,7 +5,7 @@ from google.genai import types
 
 from app.models import UserProfile
 
-MODEL_NAME = "gemini-3.5-flash"
+MODEL_NAME = "gemini-3.7-flash"
 
 
 def create_gemini_client():
